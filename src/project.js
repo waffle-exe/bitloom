@@ -1,4 +1,4 @@
 export const project = {
-  github: "dingra/bitloom",
+  github: "dingra11/bitloom",
   pypiName: "bitloom-cli",
 };

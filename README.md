@@ -6,7 +6,7 @@ For Vercel import this directory as its own project with the Vite preset and dis
 
 ## Release configuration
 
-GitHub project dingra/bitloom with default branch main. PyPI distribution bitloom-cli. Python imports use bitloom_cli. Console commands use bitloom. Publish the Python project and confirm both external links before deploying the site. src/project.js defines the repository and distribution name.
+GitHub project dingra11/bitloom with default branch main. PyPI distribution bitloom-cli. Python imports use bitloom_cli. Console commands use bitloom. Publish the Python project and confirm both external links before deploying the site. src/project.js defines the repository and distribution name.
 
 The site hosts the research PDF, benchmark CSVs and notices. All source links go to GitHub. Inline examples live in src/examples and mirror the Python repository. The samples use the public model base. Private corrections and weights are excluded.
 
