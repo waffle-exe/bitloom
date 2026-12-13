@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      try {
+        if (localStorage.getItem("bitloom-theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <title>Research — Bitloom</title>
+    <link rel="icon" href="/mark.svg" />
+    <meta
+      name="description"
+      content="Download a compact language model and refine its weights in place. Explore Bitloom's Python tools and Qwen benchmarks."
+    />
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
