@@ -1051,3 +1051,25 @@ p code {
   margin: 12px 0 0;
   font-size: 13px;
 }
+.watch{max-width:880px;margin:30px auto 0}
+.watch .hero-film{margin:0}
+.watch figcaption,.meterlabels{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-top:12px}
+.watch a,.watch button,.meterlabels strong{color:var(--accent)}
+.watch button{text-decoration:underline}
+.watch [role=alert]{padding-top:16px}
+.upgrade .tabs{margin:18px 0 26px;flex-wrap:wrap}
+.meter{margin:10px 0 20px;display:flex;justify-content:flex-end;height:18px;background:var(--line)}
+.meter div{background:var(--accent)}
+.docmeta{font:12px monospace;color:var(--accent);margin:0 0 15px}
+nav.docswitch{display:flex;flex-wrap:wrap;gap:0 26px;color:var(--muted);height:auto}
+nav.docswitch a{font-size:14px;text-decoration:none}
+.manual-page .guide{margin-top:40px}
+.manual-page .toc a{display:flex;gap:10px;line-height:1.5}
+.toc a span{font-family:monospace;color:var(--accent)}
+.manual article{padding-bottom:25px;margin-bottom:32px;border-bottom:1px solid var(--line);scroll-margin-top:24px}
+.manual article p{line-height:1.7;font-size:16px;max-width:74ch}
+.manual article .snippet{margin-bottom:6px}
+.manual article pre code{color:#eee;overflow-wrap:normal}
+.manual article:target h3{color:var(--accent)}
+@media(max-width:970px){.manual-page .guide{display:block}.manual-page .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px;margin-bottom:32px}.manual-page .toc a{font-size:13px;align-items:baseline}.manual h3{font-size:22px}}
+@media(max-width:570px){nav.docswitch{gap:0 16px;padding-block:8px}nav.docswitch a{padding:9px 0;font-size:13px}.watch figcaption,.meterlabels{font-size:11px}.watch{margin-top:22px}.manual article p{font-size:15px}.manual-page .toc{grid-template-columns:1fr}.manual-page .toc a{padding:8px 0}.upgrade .tabs button{font-size:13px}}

@@ -13,9 +13,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import quick from "./examples/quickstart.py?raw";
-import roundtrip from "./examples/roundtrip.py?raw";
-import modelExample from "./examples/model.py?raw";
+import {Manual,install} from "./docs";
 import Creatures from "./creatures";
 import "./style.css";
 const pdf = "/Bitloom-Paper.pdf";
@@ -26,87 +24,7 @@ const clone = `git clone ${repo}.git
 cd bitloom
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e .`;
-const docs = [
-  [
-    "Quick start",
-    "Start with Python 3.10 or newer. The demo transfers synthetic weights over localhost and runs on CPU.",
-    `python3 -m venv .venv
-. .venv/bin/activate
-pip install ${installTarget}
-bitloom demo`,
-  ],
-  [
-    "Build a package",
-    "The model example downloads a pinned Qwen checkpoint. Allow space for the source weights, the encoded package and a separate cache.",
-    `python -m pip install "${installTarget}[model]"
-bitloom build origin > build.json
-python -m http.server 8765 --directory origin --bind 127.0.0.1`,
-  ],
-  [
-    "Run inference",
-    "Leave the server running. In a second terminal in the same directory, read the manifest hash from your trusted build record. The receiver reconstructs dense weights.",
-    `. .venv/bin/activate
-PIN=$(python -c 'import json; print(json.load(open("build.json"))["manifest_sha256"])')
-URL=http://127.0.0.1:8765
-bitloom fetch cache "$URL" --manifest-sha256 "$PIN" --bits 3
-bitloom verify cache --bits 3
-bitloom infer cache "Why do stars twinkle?" --tokens 32`,
-  ],
-  [
-    "Upgrade",
-    "Reuse the same cache and terminal. The fourth bit adds 175,733,888 bytes. Moving from four to eight adds 771,986,432 more.",
-    [4, 8]
-      .map(
-        (n) =>
-          'bitloom fetch cache "$URL" --manifest-sha256 "$PIN" --bits ' +
-          n +
-          "\nbitloom verify cache --bits " +
-          n,
-      )
-      .join("\n"),
-  ],
-];
-function Guide() {
-  const [i, set] = useState(0);
-  return (
-    <section id="docs">
-      <h2>Run Bitloom locally</h2>
-      <div className="guide">
-        <aside>
-          {docs.map(([t], j) => (
-            <button
-              key={j}
-              aria-pressed={i === j}
-              onClick={() => {
-                set(j);
-              }}
-            >
-              0{j + 1}　{t}
-            </button>
-          ))}
-        </aside>
-        <div>
-          <p>{docs[i][1]}</p>
-          <Shell key={i} code={docs[i][2]} />
-          <p className="note">
-            {
-              [
-                "You should see the local transfer demo finish. A repeated fetch should report zero new bytes.",
-                "Keep the server running. Save build.json outside the served directory as your trusted record.",
-                "The first fetch fills the cache. Verify the files before asking the model a question.",
-                "You can stop after the four-bit step. Repeating a verified fetch transfers zero additional model bytes.",
-              ][i]
-            }
-          </p>
-          <a href={repo}>
-            View source <ArrowUpRight />
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
+python -m pip install -e '.[studio]'`;
 const metrics = [
   "Balanced accuracy",
   "Original accuracy",
@@ -123,7 +41,7 @@ function Results() {
   const [m, set] = useState(0);
   return (
     <section id="results">
-      <h2>Held-out evaluation</h2>
+      <h2>Earlier Qwen research evaluation</h2>
       <p>
         We tested Qwen2.5-1.5B-Instruct on 400 held-out ARC-Easy questions and
         64 WikiText passages. Each question appeared in its original order and
@@ -181,6 +99,7 @@ function Delivery({ home }) {
   useEffect(() => {
     const c = new AbortController();
     show(null);
+    if (home) return;
     fetch("/api/transfer?tier=" + tier + "&speed=" + speed, {
       signal: c.signal,
     })
@@ -199,13 +118,11 @@ function Delivery({ home }) {
           <div className="hero">
             <div className="meta">
               <a href="/LICENSE.txt">MIT license</a>
-              <span>Python 3.10+</span>
+              <span>v0.11.0rc2　·　Python 3.10+</span>
             </div>
             <h1>Bitloom</h1>
             <p>
-              An open-source Python toolkit for progressive model downloads.
-              <br className="desktop" /> Load Qwen2.5-1.5B-Instruct at 3 bits,
-              then add precision using the same cache.
+              Download a local AI model and reuse shared weights when you upgrade. <br className="desktop"/>Open source for Python, the terminal and Bitloom Studio.
             </p>
             <div className="actions">
               <a href="#quickstart">
@@ -218,44 +135,9 @@ function Delivery({ home }) {
                 Paper <ArrowUpRight />
               </a>
             </div>
-            <video
-              className="hero-film"
-              aria-label="The Last Download — English, 4K"
-              src="/The-Last-Download-English-4K.mp4"
-              poster="/film-poster.jpg"
-              controls
-              playsInline
-              muted
-              loop
-              autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
-              preload="metadata"
-            />
-            <div className="tiers">
-              {[3, 4, 8].map((n) => (
-                <button
-                  key={n}
-                  aria-pressed={tier === n}
-                  onClick={() => select(n)}
-                >
-                  {n}-bit
-                </button>
-              ))}
-            </div>
-            <div className="status" aria-live="polite">
-              {data
-                ? (data.bytes / 1e6).toFixed(2) +
-                  " MB" +
-                  (tier === 3
-                    ? " initial download"
-                    : " total · +" +
-                      (data.increment / 1e6).toFixed(2) +
-                      " MB upgrade")
-                : data === false
-                  ? "Calculator offline"
-                  : "Calculating…"}
-            </div>
+            <Film />
           </div>
-          <QuickStart />{" "}
+          <QuickStart /><Upgrade />
           <section>
             <h2>Contributors welcome</h2>
             <p>
@@ -277,7 +159,14 @@ function Delivery({ home }) {
       ) : (
         <>
           <section id="method">
-            <h2>Progressive weight encoding</h2>
+            <h2>How a direct upgrade works</h2>
+            <div className="cols">
+            <div><h3>01　Select</h3><p>Choose a published GGUF within budget. A cold install retrieves all parts of that variant. You can skip the larger source checkpoint.</p></div>
+            <div><h3>02　Reuse</h3><p>For a compatible single-file upgrade, Bitloom compares tensor names, dimensions and types. It copies candidate spans of at least 1 MiB and requests missing byte ranges.</p></div>
+            <div><h3>03　Verify</h3><p>The new file must match the published SHA-256. A failed reconstruction is discarded. The smaller file stays available.</p></div>
+            </div><div className="links"><a href="/docs/">Try the Python API <ArrowRight/></a></div></section>
+            <section><h2>Prepared previews</h2><p>A model owner can pack a compatible GGUF into a preview and deferred data. A receiver can install the preview, then refine it to the exact original file. Preview quality can drop. This workflow needs a prepared registry.</p><div className="links"><a href="/docs/private/">Prepare a private model <ArrowRight/></a></div></section>
+            <section><h2>Earlier research codec</h2><p>The calculator below uses the original Qwen2.5 1.5B research package. Direct GGUF downloads use the sizes published for each variant.</p>
             <div className="cols">
               <div>
                 <h3>01　Encode</h3>
@@ -363,7 +252,7 @@ function Delivery({ home }) {
     </>
   );
 }
-function Shell({ code, python = false }) {
+function Shell({ code, python = false, language }) {
   const [label, set] = useState("Copy");
   const chunks = python
     ? code.split(
@@ -375,7 +264,7 @@ function Shell({ code, python = false }) {
   return (
     <div className="snippet">
       <div className="codehead">
-        {python ? "Python" : "Shell"}
+        {language || (python ? "Python" : "Shell")}
         <button
           onClick={async () => {
             try {
@@ -446,6 +335,29 @@ function Table({ heads, rows }) {
     </div>
   );
 }
+function Film(){
+ const [failed,fail]=useState(false);
+ const [attempt,retry]=useState(0);
+ return <figure className="watch">
+ <video key={attempt} className="hero-film" aria-label="The Last Download, English" poster="/film-poster.jpg" controls playsInline muted loop autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} preload="metadata" onError={e=>{if(e.target===e.currentTarget)fail(true)}} onLoadedMetadata={()=>fail(false)} onPlaying={()=>fail(false)}>
+ <source src="/media/bitloom-hd.mp4" type="video/mp4" />
+ <source src="/media/bitloom.webm" type="video/webm" onError={e=>{fail(true)}}/>
+ </video>
+ <figcaption><span>The Last Download　/　02:00</span><a href="/media/bitloom-hd.mp4" download>Download film <Download size={14}/></a></figcaption>
+ {failed&&<div role="alert">Playback interrupted. <button onClick={()=>{fail(false);retry(attempt+1)}}>Try again</button> or <a href="/media/bitloom.webm">open WebM</a>.</div>}
+ </figure>
+}
+function Upgrade(){
+ const [idx,set]=useState(0);
+ const [low,high,reuse]=[[270590880,289944480,82080928],[986048768,1125050624,349153536]][idx];
+ const mb=n=>(n/1e6).toFixed(2)+" MB";
+ return <section className="upgrade"><div className="docmeta">Q4_K_M　→　Q5_K_M</div><h2>How much can you reuse?</h2>
+ <div className="tabs">{["SmolLM2 360M","Qwen2.5 1.5B"].map((v,i)=><button key={v} aria-pressed={idx===i} onClick={()=>set(i)}>{v}</button>)}</div>
+ <div aria-live="polite"><div className="meterlabels"><span>Download {mb(high-reuse)}</span><strong>Reuse {mb(reuse)}</strong></div>
+ <div className="meter"><div style={{width:(100*reuse/high)+"%"}}/></div>
+ <p>With Q4 already cached, Bitloom saved <b>{(100*reuse/high).toFixed(2)}%</b> of the {mb(high)} Q5 transfer in this trial. Starting from scratch, Q4 plus the upgrade cost {mb(low+high-reuse)}. If you only need Q5, download it directly.</p></div>
+ <div className="links"><a href="/docs/studio/">Try an upgrade <ArrowRight/></a><a href="/docs/private/">Private models <ArrowRight/></a></div></section>
+}
 function QuickStart() {
   const [pip, setPip] = useState(true);
 
@@ -458,8 +370,7 @@ function QuickStart() {
             {pip
               ? "Install Bitloom in your Python environment."
               : "Clone the GitHub repository for local development."}{" "}
-            The CPU demo uses synthetic weights and requires Python 3.10 or
-            newer.
+            Start Ollama, launch Studio, then choose Download directly from Hugging Face. Leave reuse off for the first model.
           </p>
           <div className="links">
             <a href="/docs/">
@@ -468,6 +379,7 @@ function QuickStart() {
             <a href="/docs/cli/">
               CLI guide <ArrowRight />
             </a>
+            <a href="/docs/studio/">Studio guide <ArrowRight /></a>
             <a href={pypi}>
               PyPI <ArrowUpRight />
             </a>
@@ -486,9 +398,8 @@ function QuickStart() {
             key={String(pip)}
             code={
               pip
-                ? `pip install ${installTarget}
-bitloom demo`
-                : clone + "\nbitloom demo"
+                ? install + "\nbitloom studio"
+                : clone + "\nbitloom studio"
             }
           />
         </div>
@@ -647,7 +558,10 @@ function Research() {
 }
 function Bench() {
   return (
-    <>
+    <><Upgrade /><section><h2>What the tests covered</h2><p>We tested Q4_K_M and Q5_K_M on Linux CPU with Ollama 0.40.22. Both reconstructed Q5 files matched the published hashes. All four cached repeats fetched zero weight bytes. Timings varied and fewer bytes did not guarantee a faster download.</p>
+    <Table heads={["Variant","General / 16","Arithmetic / 40","Install time"]} rows={[["SmolLM2 360M Q4",0,0,"65.24 s"],["SmolLM2 360M Q5",0,0,"156.12 s"],["Qwen2.5 1.5B Q4",7,33,"284.45 s"],["Qwen2.5 1.5B Q5",10,32,"311.83 s"]]}/>
+    <p>Strict scoring required the entire trimmed response to match. Even an explanation with the correct answer could fail. These 224 short development responses do not establish overall quality. Each timing is one observation.</p>
+    <p>For a separate 100.59 GB Mistral Q6_K export, nine range reads across three shards retrieved 3,194,880 bytes. This checked the layout and large offsets only. Full installation and inference at that scale remain untested.</p></section>
       <Results />
       <section>
         <h2>Evaluation thresholds</h2>
@@ -696,204 +610,11 @@ function Bench() {
     </>
   );
 }
-function DocTabs() {
-  return (
-    <div className="docswitch">
-      <a href="/docs/" aria-current={pythonPage ? "page" : undefined}>
-        Python package · PyPI
-      </a>
-      <a href="/docs/cli/" aria-current={!pythonPage ? "page" : undefined}>
-        Command line
-      </a>
-    </div>
-  );
-}
-function PythonDocs() {
-  return (
-    <>
-      <section>
-        <h2>Use Bitloom from Python</h2>
-        <p>
-          Install <code>bitloom-cli</code> from PyPI, import{" "}
-          <code>bitloom_cli</code> in Python and use <code>bitloom</code> in the
-          terminal.
-        </p>
-        <div className="links">
-          <a href={pypi}>
-            PyPI <ArrowUpRight />
-          </a>
-          <a href={repo + "/tree/main/examples"}>
-            Examples on GitHub <ArrowUpRight />
-          </a>
-        </div>
-        <div className="guide">
-          <aside className="toc">
-            {[
-              "Install",
-              "First script",
-              "NumPy round trip",
-              "Model inference",
-              "API reference",
-            ].map((x, i) => (
-              <a key={i} href={"#step" + i}>
-                0{i + 1}　{x}
-              </a>
-            ))}
-          </aside>
-          <div className="manual">
-            <h3 id="step0">Install from PyPI</h3>
-            <p>
-              Use Python 3.10 or newer. Run these commands in a terminal on
-              macOS or Linux.
-            </p>
-            <Shell
-              code={`python3 -m venv .venv
-. .venv/bin/activate
-pip install ${installTarget}`}
-            />
-            <details>
-              <summary>Windows PowerShell</summary>
-              <Shell
-                code={String.raw`py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install ${installTarget}`}
-              />
-            </details>
-            <p>Check that Python can load the codec in this environment.</p>
-            <Shell
-              code={
-                'python -c "from bitloom_cli import sfcodec; print(sfcodec.STAGES)"'
-              }
-            />
-            <p className="note">Expected output　(3, 4, 8)</p>
-            <h3 id="step1">Run your first script</h3>
-            <p>
-              Save this example as quickstart.py. The demo creates synthetic
-              weights, starts a temporary local server and removes the files
-              when it finishes.
-            </p>
-            <Shell code={quick} python />
-            <Shell code="python quickstart.py" />
-            <p>
-              Each line shows the precision, new payload bytes and repeat bytes.
-              A zero in the last column means the verified cache served the
-              repeat request.
-            </p>
-            <Table
-              heads={["Bits", "New bytes", "Repeat bytes"]}
-              rows={[
-                [3, "213,662", 0],
-                [4, "65,664", 0],
-                [8, "263,424", 0],
-              ]}
-            />
-            <h3 id="step2">Encode and recover a NumPy matrix</h3>
-            <p>
-              Run roundtrip.py to pack a single matrix, pin its manifest and
-              fetch each upgrade. This example concatenates blocks for one
-              tensor. For a multi-tensor package, group blocks by name first.
-            </p>
-            <Shell code={roundtrip} python />
-            <p>
-              Root mean square error measures the distance between original and
-              decoded weights. In this seeded example it fell from 0.1788 at
-              three bits to 0.0882 at four and 0.0054 at eight. These are
-              synthetic reconstruction errors, separate from model accuracy.
-            </p>
-            <h3 id="step3">Call model inference</h3>
-            <p>
-              Optional. Follow “Build a package” in the command-line guide
-              first. Keep the local server running. In a second terminal,
-              activate the same environment and run model.py beside the trusted
-              build.json. This downloads the mixed three-bit base from your
-              local server into cache and loads dense weights. Allow several GB
-              of free memory.
-            </p>
-            <Shell code={modelExample} python />
-            <p>
-              The script calls the packaged inference command through the active
-              Python interpreter and reads its JSON response. Add the four
-              choices after <code>--options</code> for multiple choice and read
-              the <code>answer</code> and <code>logits</code> fields instead.
-              The private correction is excluded.
-            </p>
-            <h3 id="step4">Codec API reference</h3>
-            {[
-              [
-                "pack(folder, tensors, assets, info)",
-                "Write named NumPy arrays to an empty directory. Matrix widths must divide evenly into groups of 64 by default.",
-              ],
-              [
-                "digest(path)",
-                "Compute a file’s SHA-256 digest. Obtain the expected manifest hash from a trusted build.",
-              ],
-              [
-                "fetch(url, target, bits, expected_hash=pin)",
-                "Fetch missing data over HTTPS or local loopback. Read delta_bytes for this request and required_bytes for the tier. Keep a separate cache per model version.",
-              ],
-              [
-                "verify(folder, bits)",
-                "Check the required files and return manifest data. A missing or corrupt file raises ValueError.",
-              ],
-              [
-                "unpack(folder, bits)",
-                "Iterate over name, full shape, row offset and decoded block. The offset is None for non-matrix parameters.",
-              ],
-            ].map(([fn, text]) => (
-              <article key={fn}>
-                <code>{fn}</code>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <Resources />
-    </>
-  );
-}
-
-const pythonPage = /^\/docs(?:\/python)?\/?(?:index\.html)?$/.test(
-  location.pathname,
-);
 const routes = {
   "": ["Overview", <Delivery home />],
   method: ["Method", <Delivery />],
   benchmarks: ["Benchmarks", <Bench />],
-  docs: [
-    "Docs",
-    <>
-      <Guide />
-      <section>
-        <h2>Troubleshooting</h2>
-        <details>
-          <summary>Which name do I use?</summary>
-          <p>
-            Install <code>bitloom-cli</code> with pip. Run{" "}
-            <code>bitloom demo</code> in a terminal. In Python, use{" "}
-            <code>from bitloom_cli import sfcodec as codec</code>.
-          </p>
-        </details>
-        <details>
-          <summary>What if a checksum fails?</summary>
-          <p>
-            Stop before inference. Compare the manifest digest against the
-            trusted build record and check that the server points to the right
-            package. Retry in a fresh cache for that version.
-          </p>
-        </details>
-        <details>
-          <summary>Can I use a CPU?</summary>
-          <p>
-            The synthetic demo runs on CPU. For the model, set SF_CPU=1 before
-            inference. You’ll need enough memory to reconstruct dense FP32
-            weights.
-          </p>
-        </details>
-      </section>
-      <Resources />
-    </>,
-  ],
+  docs: ["Docs", <><Manual Shell={Shell}/><Resources/></>],
   research: ["Research", <Research />],
   contribute: ["Contribute", <Contribute />],
 };
@@ -968,16 +689,7 @@ function App() {
           )}
         </div>
       )}
-      {slug === "docs" && <DocTabs />}
-      {pythonPage ? (
-        <PythonDocs />
-      ) : (
-        (routes[slug]?.[1] ?? (
-          <section>
-            <a href="/">Back to overview</a>
-          </section>
-        ))
-      )}
+      {routes[slug]?.[1] ?? <section><a href="/">Back to overview</a></section>}
       <Creatures />
       <footer>
         <span>Bitloom　 ·　 Jashanpreet Singh Dingra</span>
