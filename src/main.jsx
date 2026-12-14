@@ -17,7 +17,6 @@ import quick from "./examples/quickstart.py?raw";
 import roundtrip from "./examples/roundtrip.py?raw";
 import modelExample from "./examples/model.py?raw";
 import Creatures from "./creatures";
-import Loom from "./loom";
 import "./style.css";
 const pdf = "/Bitloom-Paper.pdf";
 const repo = "https://github.com/" + project.github;
@@ -219,7 +218,18 @@ function Delivery({ home }) {
                 Paper <ArrowUpRight />
               </a>
             </div>
-            <Loom tier={tier} />
+            <video
+              className="hero-film"
+              aria-label="The Last Download — English, 4K"
+              src="/The-Last-Download-English-4K.mp4"
+              poster="/film-poster.jpg"
+              controls
+              playsInline
+              muted
+              loop
+              autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+              preload="metadata"
+            />
             <div className="tiers">
               {[3, 4, 8].map((n) => (
                 <button

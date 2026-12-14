@@ -58,7 +58,7 @@ a:hover,
 button:hover {
   color: #066649;
 }
-svg:not(.loom) {
+svg {
   width: 16px;
   height: 16px;
   stroke-width: 1.7;
@@ -163,20 +163,13 @@ p {
   justify-content: center;
   gap: 12px;
 }
-.loom {
-  width: 100%;
+.hero-film {
   display: block;
-  margin: 2px auto -13px;
-  pointer-events: none;
-}
-.planes {
-  animation: arrive 0.4s ease-out;
-}
-@keyframes arrive {
-  from {
-    transform: translateY(-8px);
-    opacity: 0.45;
-  }
+  width: min(100%, 880px);
+  aspect-ratio: 16 / 9;
+  margin: clamp(22px, 3vw, 36px) auto 24px;
+  background: #000;
+  object-fit: contain;
 }
 .tiers {
   gap: 0;
@@ -329,7 +322,7 @@ footer {
     display: flex;
     padding: 6px;
   }
-  .menu svg:not(.loom) {
+  .menu svg {
     width: 22px;
     height: 22px;
   }
@@ -405,9 +398,6 @@ footer {
     justify-content: start;
     gap: 16px;
   }
-  .loom {
-    margin: 16px auto 4px;
-  }
   .links {
     gap: 18px;
   }
@@ -425,10 +415,6 @@ footer {
   .btn {
     padding: 0 10px;
     font-size: 12px;
-  }
-  .loom {
-    width: 132%;
-    margin-left: -16%;
   }
   .hero {
     clip-path: inset(-8px -4vw);
@@ -484,15 +470,8 @@ select,
   background: var(--canvas);
   color: var(--ink);
 }
-[data-theme="dark"] .loom {
-  filter: invert(1) hue-rotate(180deg) brightness(0.89);
-  mix-blend-mode: screen;
-}
 [data-theme="dark"] .brand img {
   filter: invert(1);
-}
-html:not([data-theme="dark"]) .loom {
-  mix-blend-mode: multiply;
 }
 p,
 nav,
@@ -553,7 +532,7 @@ nav.visible,
   height: 38px;
   justify-content: center;
 }
-.tools button:first-child svg:not(.loom) {
+.tools button:first-child svg {
   width: 19px;
   height: 19px;
 }
